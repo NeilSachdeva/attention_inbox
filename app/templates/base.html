@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Attention Inbox{% endblock %}</title>
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Attention Inbox</div>
+      <nav>
+        <a href="/">Dashboard</a>
+        <a href="/accounts">Accounts</a>
+        <a href="/admin/status">Admin</a>
+      </nav>
+      <form method="post" action="/logout">
+        <button type="submit" class="ghost">Log out</button>
+      </form>
+    </header>
+    <main class="container">{% block content %}{% endblock %}</main>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+<article class="email-card" id="email-{{ email.id }}">
+  <header>
+    <div>
+      <h3>{{ email.subject }}</h3>
+      <p>{{ email.sender_name or email.sender_email }} · {{ email.received_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    </div>
+    <div class="score">{{ email.final_score }}</div>
+  </header>
+
+  <p class="why">{{ email.one_sentence_why }}</p>
+  <div class="badges">
+    {% for code in email.reason_codes %}
+      <span class="badge">{{ code }}</span>
+    {% endfor %}
+  </div>
+
+  <div class="actions">
+    <form hx-post="/actions/emails/{{ email.id }}/handled" hx-target="#email-{{ email.id }}" hx-swap="outerHTML">
+      <button type="submit">Mark handled</button>
+    </form>
+
+    <form hx-post="/actions/emails/{{ email.id }}/snooze" hx-target="#email-{{ email.id }}" hx-swap="outerHTML">
+      <select name="option">
+        <option value="1h">Snooze 1h</option>
+        <option value="3h">Snooze 3h</option>
+        <option value="tomorrow9">Tomorrow 9am</option>
+      </select>
+      <button type="submit" class="ghost">Snooze</button>
+    </form>
+
+    <form hx-post="/actions/emails/{{ email.id }}/pin-sender" hx-target="#email-{{ email.id }}" hx-swap="outerHTML">
+      <button type="submit" class="ghost">{{ 'Pinned' if email.is_pinned_sender else 'Pin sender' }}</button>
+    </form>
+
+    {% if email.link_back %}
+      <a href="{{ email.link_back }}" target="_blank" rel="noreferrer">Open</a>
+    {% endif %}
+  </div>
+</article>

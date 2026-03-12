@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin Status{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Admin Status</h2>
+  <div class="metrics">
+    <span>Emails: {{ counts.emails }}</span>
+    <span>Scored: {{ counts.scored }}</span>
+    <span>Unscored: {{ counts.unscored }}</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Provider</th>
+        <th>Label</th>
+        <th>Active</th>
+        <th>Last Sync</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for account in accounts %}
+        <tr>
+          <td>{{ account.provider }}</td>
+          <td>{{ account.account_label }}</td>
+          <td>{{ 'yes' if account.is_active else 'no' }}</td>
+          <td>{{ account.last_sync_at or 'never' }}</td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="4">No accounts connected.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

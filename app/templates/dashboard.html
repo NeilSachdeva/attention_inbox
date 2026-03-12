@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Attention Inbox{% endblock %}
+{% block content %}
+  {% if tab == "accounts" %}
+    <section class="panel">
+      <h2>Connected Accounts</h2>
+      <div class="stack horizontal">
+        <a class="button" href="/accounts/connect/gmail">Connect Gmail</a>
+      </div>
+      <div class="account-list">
+        {% for account in accounts %}
+          <article class="account-row">
+            <div>
+              <strong>{{ account.account_label }}</strong>
+              <p>{{ account.provider }} · {{ "active" if account.is_active else "inactive" }}</p>
+            </div>
+            <div class="stack horizontal">
+              {% if account.is_active %}
+                <form method="post" action="/accounts/{{ account.id }}/disconnect">
+                  <button type="submit" class="ghost">Disconnect</button>
+                </form>
+              {% else %}
+                <form method="post" action="/accounts/{{ account.id }}/activate">
+                  <button type="submit">Activate</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% else %}
+          <p>No accounts connected yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    <section class="panel">
+      <div class="tabs">
+        <a href="/?tab=important" class="{{ 'active' if tab == 'important' else '' }}">Important</a>
+        <a href="/?tab=unimportant" class="{{ 'active' if tab == 'unimportant' else '' }}">Unimportant</a>
+        <a href="/?tab=unscored" class="{{ 'active' if tab == 'unscored' else '' }}">Unscored</a>
+        <a href="/?tab=needs_scoring" class="{{ 'active' if tab == 'needs_scoring' else '' }}">Needs Scoring</a>
+        <a href="/?tab=recent" class="{{ 'active' if tab == 'recent' else '' }}">Recent</a>
+        <a href="/?tab=snoozed" class="{{ 'active' if tab == 'snoozed' else '' }}">Snoozed</a>
+      </div>
+      <div class="stack horizontal" style="margin: 0.7rem 0;">
+        <form method="post" action="/actions/sync-now">
+          <input type="hidden" name="tab" value="{{ tab }}" />
+          <button type="submit">Sync Now</button>
+        </form>
+        {% if request.query_params.get("sync_accounts") %}
+          <span>
+            Synced {{ request.query_params.get("sync_accounts") }} account(s),
+            fetched {{ request.query_params.get("sync_fetched") }},
+            new {{ request.query_params.get("sync_new") }},
+            scored {{ request.query_params.get("sync_scored") }}.
+          </span>
+        {% endif %}
+      </div>
+      {% if tab == "needs_scoring" %}
+        <div class="stack horizontal" style="margin: 0.7rem 0;">
+          <form method="post" action="/actions/scoring/openai-batch">
+            <input type="hidden" name="limit" value="5" />
+            <button type="submit">Score 5 Most Recent With OpenAI</button>
+          </form>
+          {% if request.query_params.get("openai_scored") %}
+            <span>Scored: {{ request.query_params.get("openai_scored") }}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+      <div class="metrics">
+        <span>Total: {{ status_counts.total }}</span>
+        <span>Scored: {{ status_counts.scored }}</span>
+        <span>Unscored: {{ status_counts.unscored }}</span>
+      </div>
+      <div class="email-list" id="feed">
+        {% for email in emails %}
+          {% include "partials/email_card.html" %}
+        {% else %}
+          <p>No emails in this view.</p>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
